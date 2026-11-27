@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zar o'yini</title>
+  <style>
+    /* Sahifaning umumiy ko'rinishi */
+    body { font-family: Arial, sans-serif; background: #f0f4f8; color: #222;
+           text-align: center; margin: 0; padding: 20px; }
+    h1 { margin-bottom: 4px; }
+    .oyinchilar { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+    /* Har bir o'yinchi kartochkasi */
+    .karta { background: #fff; border: 3px solid #cbd5e0; border-radius: 12px;
+             padding: 16px 24px; min-width: 150px; }
+    .karta.faol { border-color: #3182ce; box-shadow: 0 0 10px #90cdf4; }
+    .zar { font-size: 64px; line-height: 1.2; }
+    .ball { font-size: 18px; }
+    #xabar { font-size: 20px; min-height: 30px; margin: 10px 0; font-weight: bold; }
+    button { font-size: 18px; padding: 10px 24px; margin: 4px; border: 0;
+             border-radius: 8px; background: #3182ce; color: #fff; cursor: pointer; }
+    button:hover { background: #2b6cb0; }
+    button.ikkinchi { background: #718096; }
+    .hisob { font-size: 20px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <h1>🎲 Zar o'yini</h1>
+  <p>Ikki o'yinchi navbat bilan zar tashlaydi. Kattasi raundni yutadi!</p>
+
+  <div class="oyinchilar">
+    <div class="karta faol" id="karta1">
+      <div>1-o'yinchi</div>
+      <div class="zar" id="zar1">🎲</div>
+      <div class="ball">G'alabalar: <b id="galaba_1">0</b></div>
+    </div>
+    <div class="karta" id="karta2">
+      <div>2-o'yinchi</div>
+      <div class="zar" id="zar2">🎲</div>
+      <div class="ball">G'alabalar: <b id="galaba_2">0</b></div>
+    </div>
+  </div>
+
+  <div id="xabar">1-o'yinchi zar tashlasin</div>
+
+  <button id="tashlash">Zar tashlash</button>
+  <button id="tozalash" class="ikkinchi">Tozalash</button>
+
+  <script>
+    // Zar yuzlari (1 dan 6 gacha)
+    const yuzlar = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    // O'yin holati: kimning navbati, tashlangan sonlar va g'alabalar
+    let navbat = 1;
+    let natija = [0, 0, 0];      // natija[1], natija[2]
+    let galaba = [0, 0, 0];      // galaba[1], galaba[2]
+
+    // Sahifa elementlarini olamiz
+    const xabar = document.getElementById("xabar");
+
+    // 1 dan 6 gacha tasodifiy son
+    function zarTashla() {
+      return Math.floor(Math.random() * 6) + 1;
+    }
+
+    // Faol o'yinchi kartochkasini belgilash
+    function navbatniKorsat() {
+      document.getElementById("karta1").classList.toggle("faol", navbat === 1);
+      document.getElementById("karta2").classList.toggle("faol", navbat === 2);
+    }
+
+    // "Zar tashlash" tugmasi bosilganda shu qism ishlaydi
+    document.getElementById("tashlash").addEventListener("click", function () {
+      const son = zarTashla();
+      natija[navbat] = son;
+      document.getElementById("zar" + navbat).textContent = yuzlar[son];
+
+      if (navbat === 1) {
+        // Birinchi o'yinchi tashladi, navbat ikkinchisiga o'tadi
+        navbat = 2;
+        xabar.textContent = "1-o'yinchi: " + son + ". Endi 2-o'yinchi tashlasin";
+      } else {
+        // Ikkinchi o'yinchi ham tashladi — natijani solishtiramiz
+        if (natija[1] > natija[2]) {
+          galaba[1]++;
+          xabar.textContent = "Raundni 1-o'yinchi yutdi! (" + natija[1] + " : " + natija[2] + ")";
+        } else if (natija[2] > natija[1]) {
+          galaba[2]++;
+          xabar.textContent = "Raundni 2-o'yinchi yutdi! (" + natija[1] + " : " + natija[2] + ")";
+        } else {
+          xabar.textContent = "Durang! (" + natija[1] + " : " + natija[2] + ")";
+        }
+        document.getElementById("galaba_1").textContent = galaba[1];
+        document.getElementById("galaba_2").textContent = galaba[2];
+        navbat = 1;
+      }
+      navbatniKorsat();
+    });
+
+    // "Tozalash" tugmasi: hamma narsani boshlang'ich holatga qaytaradi
+    document.getElementById("tozalash").addEventListener("click", function () {
+      navbat = 1;
+      natija = [0, 0, 0];
+      galaba = [0, 0, 0];
+      document.getElementById("zar1").textContent = "🎲";
+      document.getElementById("zar2").textContent = "🎲";
+      document.getElementById("galaba_1").textContent = 0;
+      document.getElementById("galaba_2").textContent = 0;
+      xabar.textContent = "1-o'yinchi zar tashlasin";
+      navbatniKorsat();
+    });
+  </script>
+</body>
+</html>
